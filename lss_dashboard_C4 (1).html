@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LSS Statistics — Charcoal Research</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#161618; --surface:#1c1c1e; --card:#202022; --card2:#242426;
+    --border:#2e2e30; --border2:#262628;
+    --green:#4a9e6b; --green2:#3d8559; --green-dim:#2a5c3e;
+    --cream:#e8e8e4; --cream2:#b0b0ac; --muted:#5c5c60;
+    --win:#4a9e6b; --lose:#b05050;
+    --model1:#5a8fa8; --model2:#9e7a4a; --model3:#4a9e6b;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--cream);font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.65;min-height:100vh;}
+  body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 100% 60% at 50% 0%,rgba(74,158,107,0.04) 0%,transparent 55%);pointer-events:none;z-index:0;}
+  .container{max-width:1320px;margin:0 auto;padding:0 36px;position:relative;z-index:1;}
+
+  /* HEADER */
+  header{padding:48px 0 36px;border-bottom:1px solid var(--border);margin-bottom:48px;}
+  .header-top{display:flex;align-items:flex-start;justify-content:space-between;gap:32px;flex-wrap:wrap;margin-bottom:28px;}
+  .sys-label{display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.16em;color:var(--green);text-transform:uppercase;margin-bottom:14px;}
+  .sys-label::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);}
+  .main-title{font-family:'DM Serif Display',serif;font-size:40px;font-weight:400;color:var(--cream);letter-spacing:-0.02em;line-height:1.1;margin-bottom:10px;}
+  .main-title em{font-style:italic;color:var(--green);}
+  .sub-title{font-size:14px;color:var(--muted);font-weight:300;letter-spacing:0.02em;}
+  .header-terminal{background:var(--surface);border:1px solid var(--border);border-radius:6px;overflow:hidden;min-width:unset;width:100%;max-width:320px;font-family:'JetBrains Mono',monospace;}
+  .terminal-bar{background:var(--card2);padding:8px 14px;display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--border);}
+  .t-dot{width:10px;height:10px;border-radius:50%;}
+  .terminal-body{padding:16px 16px 14px;}
+  .t-line{font-size:11px;line-height:2;letter-spacing:0.04em;}
+  .t-key{color:var(--green);} .t-val{color:var(--cream2);margin-left:8px;} .t-prompt{color:var(--muted);margin-right:6px;}
+  .header-abstract{font-family:'DM Serif Display',serif;font-size:15px;font-style:italic;color:var(--cream2);line-height:1.7;border-left:2px solid var(--green-dim);padding-left:20px;max-width:760px;}
+
+  /* KPI */
+  .kpi-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--border2);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:48px;}
+  @media(max-width:900px){.kpi-strip{grid-template-columns:repeat(3,1fr);}}
+  .kpi-cell{background:var(--card);padding:22px 18px;position:relative;}
+  .kpi-cell::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:var(--cell-color,var(--green-dim));opacity:0.6;}
+  .kpi-num-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:block;}
+  .kpi-num{font-family:'DM Serif Display',serif;font-size:36px;font-weight:400;line-height:1;margin-bottom:6px;letter-spacing:-0.02em;}
+  .kpi-note{font-size:11px;color:var(--muted);}
+
+  /* SECTION HEADING */
+  .section-heading{display:flex;align-items:baseline;gap:14px;margin-bottom:20px;}
+  .section-heading h3{font-family:'DM Serif Display',serif;font-size:24px;font-weight:400;color:var(--cream);letter-spacing:-0.01em;}
+  .section-heading span{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;}
+  .insight-label{display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--green);border:1px solid var(--green-dim);padding:4px 12px;border-radius:3px;margin-bottom:12px;}
+
+  /* MODEL CARDS */
+  .model-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:48px;}
+  @media(max-width:900px){.model-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:560px){.model-grid{grid-template-columns:1fr;}}
+  .model-card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:20px;position:relative;overflow:hidden;}
+  .model-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--m-color,var(--green)),transparent);opacity:0.5;}
+  .m-index{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--m-color,var(--green));margin-bottom:6px;}
+  .m-name{font-family:'DM Serif Display',serif;font-size:20px;font-weight:400;color:var(--cream);margin-bottom:16px;letter-spacing:-0.01em;}
+  .m-divider{height:1px;background:var(--border2);margin-bottom:16px;}
+  .m-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .m-stat-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;}
+  .m-stat-val{font-family:'DM Serif Display',serif;font-size:20px;font-weight:400;line-height:1;color:var(--cream);letter-spacing:-0.02em;}
+  .m-stat-val.accent{color:var(--m-color,var(--green));}
+  @media(max-width:480px){.m-stat-val{font-size:17px;} .m-name{font-size:17px;}}
+
+  /* CHART */
+  .chart-block{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:30px;margin-bottom:48px;}
+  .chart-label-row{display:flex;align-items:center;gap:14px;margin-bottom:10px;}
+  .c-pair{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--cream2);min-width:72px;letter-spacing:0.04em;}
+  .c-track{flex:1;height:20px;background:var(--surface);border:1px solid var(--border2);border-radius:3px;overflow:hidden;}
+  .c-fill{height:100%;display:flex;align-items:center;padding-left:10px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:0.04em;}
+  .c-pf{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);min-width:60px;text-align:right;}
+
+  /* INSIGHT 1 */
+  .tradeoff-block{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:24px;margin-bottom:48px;}
+  .tradeoff-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px;}
+  @media(max-width:900px){.tradeoff-grid{grid-template-columns:1fr;}}
+  @media(max-width:600px){.tradeoff-block{padding:16px;}}
+  .tradeoff-card{background:var(--surface);border:1px solid var(--border2);border-radius:6px;padding:20px;position:relative;overflow:hidden;}
+  @media(max-width:480px){.tradeoff-card{padding:14px;}}
+  .tradeoff-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--tc-color,var(--green));opacity:0.6;}
+  .tc-model{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.16em;text-transform:uppercase;color:var(--tc-color,var(--green));margin-bottom:6px;}
+  .tc-name{font-family:'DM Serif Display',serif;font-size:18px;color:var(--cream);margin-bottom:20px;}
+  .tc-bar-track{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:10px;}
+  .tc-bar-fill{height:100%;border-radius:3px;}
+  .tc-tagline{font-size:12px;color:var(--muted);font-style:italic;margin-top:16px;padding-top:16px;border-top:1px solid var(--border2);}
+
+  /* INSIGHT 2 */
+  .time-block{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:32px;margin-bottom:48px;}
+  .time-visual{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:28px;align-items:center;}
+  @media(max-width:768px){.time-visual{grid-template-columns:1fr;}}
+  .time-row{margin-bottom:20px;}
+  .time-row-label{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+  .time-dot{width:8px;height:8px;border-radius:50%;}
+  .time-row-name{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--cream2);}
+  .time-row-val{font-family:'DM Serif Display',serif;font-size:28px;color:var(--cream);margin-left:18px;margin-bottom:6px;}
+  .time-track{height:10px;background:var(--surface);border-radius:5px;overflow:hidden;border:1px solid var(--border2);}
+  .time-fill{height:100%;border-radius:5px;}
+  .time-insight{background:var(--surface);border:1px solid var(--border2);border-radius:6px;padding:24px;}
+  .time-ratio{font-family:'DM Serif Display',serif;font-size:48px;color:var(--green);line-height:1;margin:16px 0 4px;}
+  .time-ratio-sub{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;}
+
+  /* INSIGHT 3 */
+  .opportunity-block{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:32px;margin-bottom:48px;}
+  .opp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:24px;}
+  .opp-card{background:var(--surface);border:1px solid var(--border2);border-radius:6px;padding:20px;transition:border-color 0.2s;}
+  .opp-card:hover{border-color:var(--green-dim);}
+  .opp-card.top{border-color:rgba(74,158,107,0.35);background:rgba(74,158,107,0.05);}
+  .opp-pair{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--cream);letter-spacing:0.05em;margin-bottom:10px;}
+  .opp-badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--green);background:rgba(74,158,107,0.12);border:1px solid rgba(74,158,107,0.25);padding:2px 8px;border-radius:3px;margin-left:6px;vertical-align:middle;}
+  .opp-total{font-family:'DM Serif Display',serif;font-size:32px;color:var(--green);line-height:1;margin-bottom:4px;}
+  .opp-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;}
+  .opp-breakdown{display:flex;gap:6px;flex-wrap:wrap;}
+  .opp-model{font-family:'JetBrains Mono',monospace;font-size:10px;padding:2px 7px;border-radius:3px;border:1px solid;}
+
+  /* INSIGHT 4 */
+  .radar-block{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:32px;margin-bottom:48px;}
+  .radar-layout{display:grid;grid-template-columns:1fr minmax(0,300px);gap:24px;margin-top:24px;align-items:start;}
+  @media(max-width:800px){.radar-layout{grid-template-columns:1fr;}}
+  @media(max-width:800px){#radarChart{max-width:300px;margin:0 auto;}}
+  .radar-model-item{margin-bottom:16px;padding:20px;background:var(--surface);border:1px solid var(--border2);border-radius:6px;}
+  .radar-model-name{font-family:'DM Serif Display',serif;font-size:18px;color:var(--cream);margin-bottom:4px;}
+  .radar-model-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:10px;}
+  .radar-model-desc{font-size:12px;color:var(--cream2);line-height:1.7;}
+  .radar-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle;}
+
+  /* ═══ SIMULATOR & CALCULATOR SHARED ═══ */
+  .tool-block{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:32px;margin-bottom:48px;}
+  .tool-controls{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:28px;padding-bottom:24px;border-bottom:1px solid var(--border2);}
+  .ctrl-group{display:flex;flex-direction:column;gap:6px;flex:1;min-width:160px;}
+  .ctrl-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);}
+
+  select, input[type="number"], input[type="text"] {
+    font-family:'JetBrains Mono',monospace;font-size:13px;
+    background:var(--surface);border:1px solid var(--border);
+    color:var(--cream);padding:9px 14px;border-radius:4px;
+    outline:none;transition:border-color 0.15s;
+    -webkit-appearance:none;appearance:none;
+    cursor:pointer;min-width:140px;width:100%;max-width:260px;
+  }
+  select:hover, input:hover{border-color:var(--green-dim);}
+  select:focus, input:focus{border-color:var(--green);}
+  input[type="number"]{min-width:unset;}
+
+  /* ── SIMULATOR RESULTS ── */
+  .sim-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+  @media(max-width:768px){.sim-grid{grid-template-columns:1fr;}}
+
+  .sim-panel{background:var(--surface);border:1px solid var(--border2);border-radius:6px;padding:24px;}
+  .sim-panel-title{font-family:'DM Serif Display',serif;font-size:18px;color:var(--cream);margin-bottom:4px;}
+  .sim-panel-sub{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:20px;}
+
+  .prob-row{margin-bottom:14px;}
+  .prob-row-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;}
+  .prob-desc{font-size:13px;color:var(--cream2);}
+  .prob-pct{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;}
+  .prob-track{height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+  .prob-fill{height:100%;border-radius:3px;transition:width 0.5s ease;}
+
+  .dd-result-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px;}
+  .dd-result-item{}
+  .dd-result-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+  .dd-result-val{font-family:'DM Serif Display',serif;font-size:28px;line-height:1;letter-spacing:-0.02em;}
+  .dd-result-note{font-size:11px;color:var(--muted);margin-top:4px;}
+
+  .sim-stat-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border2);}
+  .sim-stat-row:last-child{border-bottom:none;}
+  .sim-stat-key{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:0.08em;}
+  .sim-stat-val{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;}
+
+  /* ── POSITION CALC RESULTS ── */
+  .calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:4px;}
+  @media(max-width:768px){.calc-grid{grid-template-columns:1fr;}}
+
+  .calc-input-panel{background:var(--surface);border:1px solid var(--border2);border-radius:6px;padding:24px;}
+  .calc-result-panel{background:var(--surface);border:1px solid var(--border2);border-radius:6px;padding:24px;}
+
+  .calc-field{margin-bottom:16px;}
+  .calc-field-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:block;}
+  .calc-field input, .calc-field select{width:100%;}
+
+  .result-big{margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border2);}
+  .result-big-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+  .result-big-val{font-family:'DM Serif Display',serif;font-size:40px;line-height:1;letter-spacing:-0.02em;}
+  .result-big-unit{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--muted);margin-left:4px;}
+
+  .result-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border2);}
+  .result-row:last-child{border-bottom:none;}
+  .result-key{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:0.06em;}
+  .result-val{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:var(--cream);}
+
+  .calc-disclaimer{font-size:11px;color:var(--muted);font-style:italic;margin-top:16px;padding-top:16px;border-top:1px solid var(--border2);line-height:1.7;}
+
+  /* TABLE */
+  .filter-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px;}
+  .tab-group{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:3px;}
+  .tab-btn{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:7px 16px;border:none;background:transparent;color:var(--muted);border-radius:3px;cursor:pointer;transition:all 0.15s;}
+  .tab-btn:hover{color:var(--cream2);background:var(--card2);}
+  .tab-btn.active{background:var(--green-dim);color:var(--green);border:1px solid var(--green-dim);}
+  .table-wrap{background:var(--card);border:1px solid var(--border);border-radius:6px;overflow:auto;margin-bottom:48px;}
+  table{width:100%;border-collapse:collapse;min-width:1000px;}
+  thead{background:var(--card2);border-bottom:1px solid var(--border);}
+  th{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);padding:14px 16px;text-align:left;white-space:nowrap;font-weight:400;cursor:pointer;user-select:none;transition:color 0.15s,background 0.15s;}
+  th:first-child{padding-left:24px;}
+  th:hover{color:var(--cream2);background:rgba(74,158,107,0.05);}
+  th.sort-asc,th.sort-desc{color:var(--green);}
+  th .sort-icon{display:inline-block;margin-left:5px;font-size:9px;opacity:0.4;transition:opacity 0.15s;vertical-align:middle;}
+  th:hover .sort-icon{opacity:0.7;}
+  th.sort-asc .sort-icon,th.sort-desc .sort-icon{opacity:1;color:var(--green);}
+  tbody tr{border-bottom:1px solid var(--border2);transition:background 0.1s;}
+  tbody tr:last-child{border-bottom:none;}
+  tbody tr:hover{background:rgba(74,158,107,0.04);}
+  td{padding:13px 16px;font-size:14px;white-space:nowrap;vertical-align:middle;}
+  td:first-child{padding-left:24px;}
+  .td-pair{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--cream);letter-spacing:0.04em;}
+  .model-tag{display:inline-flex;align-items:center;font-family:'JetBrains Mono',monospace;font-size:10px;padding:3px 10px;border-radius:3px;letter-spacing:0.06em;border:1px solid;}
+  .td-mono{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--cream2);letter-spacing:0.02em;}
+  .wr-wrap{display:flex;align-items:center;gap:10px;}
+  .wr-bar{width:60px;height:3px;background:var(--border);border-radius:2px;}
+  .wr-fill{height:100%;border-radius:2px;}
+  .wr-num{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;min-width:52px;letter-spacing:0.02em;}
+  .pf-chip{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;padding:2px 8px;border-radius:3px;border:1px solid;letter-spacing:0.04em;}
+  .td-win{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--win);letter-spacing:0.02em;}
+  .td-lose{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--lose);letter-spacing:0.02em;}
+  .td-dd{font-family:'JetBrains Mono',monospace;font-size:13px;color:#9e7a4a;letter-spacing:0.02em;}
+  .td-dim{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--muted);letter-spacing:0.02em;}
+
+  footer{border-top:1px solid var(--border);padding:36px 0 28px;display:flex;flex-direction:column;align-items:center;gap:24px;}
+  .footer-left{font-family:'DM Serif Display',serif;font-size:16px;font-style:italic;color:var(--green);opacity:0.7;}
+  .footer-right{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;}
+
+  /* ═══ RESPONSIVE — MOBILE FIRST ═══ */
+  @media(max-width:600px){
+    .container{padding:0 16px;}
+    header{padding:28px 0 24px;}
+    .main-title{font-size:26px;}
+    .header-terminal{min-width:unset;width:100%;}
+    .kpi-strip{grid-template-columns:repeat(2,1fr);}
+    .kpi-num{font-size:26px;}
+    .section-heading h3{font-size:19px;}
+    .tool-controls{flex-direction:column;}
+    .tool-controls .ctrl-group{width:100%;}
+    .tool-controls select,
+    .tool-controls input{width:100%;min-width:unset;}
+    .sim-grid{grid-template-columns:1fr;}
+    .calc-grid{grid-template-columns:1fr;}
+    .calc-field input,.calc-field select{width:100%;min-width:unset;}
+    .m-stat-val{font-size:18px;}
+    .time-visual{grid-template-columns:1fr;}
+    .opp-grid{grid-template-columns:repeat(2,1fr);}
+    .radar-layout{grid-template-columns:1fr;}
+    .tab-group{flex-wrap:wrap;}
+    .tab-btn{font-size:9px;padding:6px 10px;}
+    /* Inline grids from tool sections */
+    #mcCanvas{height:auto !important;}
+    .tool-block{padding:20px 16px;}
+    .insight-label{font-size:8px;}
+  }
+
+  @media(max-width:480px){
+    .kpi-strip{grid-template-columns:repeat(2,1fr);}
+    .opp-grid{grid-template-columns:1fr 1fr;}
+    .m-stats{grid-template-columns:1fr 1fr;}
+  }
+
+  /* Fix inline grid layouts for mobile */
+  @media(max-width:768px){
+    /* Monte Carlo layout */
+    .mc-layout{grid-template-columns:1fr !important;}
+    /* Kelly layout */
+    .kelly-layout{grid-template-columns:1fr !important;}
+    /* Breakeven layout */
+    .be-layout{grid-template-columns:1fr !important;}
+    /* Header */
+    .header-top{flex-direction:column;}
+    .header-terminal{width:100%;min-width:unset;}
+    /* Section heading wrap */
+    .section-heading{flex-wrap:wrap;gap:6px;}
+    /* KPI strip */
+    .kpi-strip{grid-template-columns:repeat(3,1fr);}
+    /* Radar */
+    .radar-layout{grid-template-columns:1fr;}
+    /* Sim params grid */
+    #sim-params > div{flex-direction:row;}
+  }
+
+  /* Table horizontal scroll wrapper */
+  .table-wrap{-webkit-overflow-scrolling:touch;}
+
+  /* Prevent select overflow */
+  select{max-width:100%;}
+  input[type="number"],input[type="text"]{max-width:100%;}
+
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-top">
+      <div>
+        <div class="sys-label">LSS Research · 5 Minute Trader</div>
+        <h1 class="main-title">M5 Stop Hunts Protocol<br><em>Statistics Report</em></h1>
+        <p class="sub-title">11 Cross Currency Pairs · M5 Timeframe · 3 Sweep Models</p>
+      </div>
+      <div class="header-terminal">
+        <div class="terminal-bar">
+          <div class="t-dot" style="background:#ff5f57"></div>
+          <div class="t-dot" style="background:#febc2e"></div>
+          <div class="t-dot" style="background:#28c840"></div>
+        </div>
+        <div class="terminal-body">
+          <div class="t-line"><span class="t-prompt">$</span><span class="t-key">period</span><span class="t-val">Oct 2021 – Mar 2026</span></div>
+          <div class="t-line"><span class="t-prompt">$</span><span class="t-key">pairs</span><span class="t-val">11 Cross Currency</span></div>
+          <div class="t-line"><span class="t-prompt">$</span><span class="t-key">timeframe</span><span class="t-val">M5</span></div>
+          <div class="t-line"><span class="t-prompt">$</span><span class="t-key">method</span><span class="t-val">Mechanical · No Filter</span></div>
+          <div class="t-line"><span class="t-prompt">$</span><span class="t-key">sample</span><span class="t-val">25,689 trades</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="header-abstract">ข้อมูลทั้งหมดในรายงานนี้มาจากการบันทึกพฤติกรรมตลาดย้อนหลังแบบ Mechanical ล้วนๆ โดยไม่มี Filter และไม่มี Optimization ใดๆ ตัวเลขที่ปรากฏคือ Baseline ของระบบ ไม่ใช่เพดาน</p>
+  </header>
+
+  <!-- KPI -->
+  <div class="kpi-strip">
+    <div class="kpi-cell" style="--cell-color:var(--win)"><span class="kpi-num-label">Overall Winrate</span><div class="kpi-num" style="color:var(--win)">80.41%</div><div class="kpi-note">Mechanical baseline</div></div>
+    <div class="kpi-cell" style="--cell-color:var(--model1)"><span class="kpi-num-label">Profit Factor</span><div class="kpi-num" style="color:var(--model1)">1.44</div><div class="kpi-note">All models average</div></div>
+    <div class="kpi-cell" style="--cell-color:var(--cream2)"><span class="kpi-num-label">Total Trades</span><div class="kpi-num" style="color:var(--cream)">25,689</div><div class="kpi-note">Combined sample</div></div>
+    <div class="kpi-cell" style="--cell-color:var(--win)"><span class="kpi-num-label">Win Order Avg Time</span><div class="kpi-num" style="color:var(--win)">7.11h</div><div class="kpi-note">Winning to TP</div></div>
+    <div class="kpi-cell" style="--cell-color:var(--lose)"><span class="kpi-num-label">Loss Order Avg Time</span><div class="kpi-num" style="color:var(--lose)">15.50h</div><div class="kpi-note">Losing to SL</div></div>
+    <div class="kpi-cell" style="--cell-color:#9e7a4a"><span class="kpi-num-label">Max Drawdown Avg</span><div class="kpi-num" style="color:#9e7a4a">25.4%</div><div class="kpi-note">All models average</div></div>
+  </div>
+
+  <!-- MODEL OVERVIEW -->
+  <div class="section-heading"><h3>Model Overview</h3><span>Three Sweep Depth Calibrations</span></div>
+  <div class="model-grid">
+    <div class="model-card" style="--m-color:var(--model1)"><div class="m-index">Model I · Early Sweep</div><div class="m-name">Early Sweep</div><div class="m-divider"></div><div class="m-stats"><div><div class="m-stat-label">Winrate</div><div class="m-stat-val accent">79.53%</div></div><div><div class="m-stat-label">Profit Factor</div><div class="m-stat-val accent">1.49</div></div><div><div class="m-stat-label">Win Avg Time</div><div class="m-stat-val">~14h</div></div><div><div class="m-stat-label">Trades / Month</div><div class="m-stat-val">~19.5</div></div></div></div>
+    <div class="model-card" style="--m-color:var(--model2)"><div class="m-index">Model II · Expansion Sweep</div><div class="m-name">Expansion Sweep</div><div class="m-divider"></div><div class="m-stats"><div><div class="m-stat-label">Winrate</div><div class="m-stat-val accent">77.35%</div></div><div><div class="m-stat-label">Profit Factor</div><div class="m-stat-val accent">1.35</div></div><div><div class="m-stat-label">Win Avg Time</div><div class="m-stat-val">~6h</div></div><div><div class="m-stat-label">Trades / Month</div><div class="m-stat-val">~17.2</div></div></div></div>
+    <div class="model-card" style="--m-color:var(--model3)"><div class="m-index">Model III · Extreme Sweep</div><div class="m-name">Extreme Sweep</div><div class="m-divider"></div><div class="m-stats"><div><div class="m-stat-label">Winrate</div><div class="m-stat-val accent">84.34%</div></div><div><div class="m-stat-label">Profit Factor</div><div class="m-stat-val accent">1.60</div></div><div><div class="m-stat-label">Win Avg Time</div><div class="m-stat-val">~5h</div></div><div><div class="m-stat-label">Trades / Month</div><div class="m-stat-val">~12.3</div></div></div></div>
+  </div>
+
+  <!-- WINRATE CHART -->
+  <div class="section-heading"><h3>Winrate by Currency Pair</h3><span>Average across all models · Ranked descending</span></div>
+  <div class="chart-block"><div id="chartArea"></div></div>
+
+  <!-- INSIGHT 1 -->
+  <div class="section-heading"><h3>ยิ่งลึก ยิ่งแม่น</h3><span>Depth vs Accuracy Trade-off</span></div>
+  <div class="tradeoff-block">
+    <div class="insight-label">Insight 01</div>
+    <p style="font-size:14px;color:var(--cream2);max-width:700px;line-height:1.8">Model 3 (Extreme Sweep) มี Winrate สูงที่สุดในทุกคู่เงิน เพราะยิ่ง Sweep ลึก ยิ่งแน่ใจว่าตลาดกวาด Stop จริง แลกกับจำนวนการเทรดที่น้อยกว่า — <strong style="color:var(--cream)">จ่ายด้วยความถี่ แลกด้วยความแม่น</strong></p>
+    <div class="tradeoff-grid">
+      <div class="tradeoff-card" style="--tc-color:var(--model1)"><div class="tc-model">Model I</div><div class="tc-name">Early Sweep</div><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase">Winrate</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--model1);font-weight:700">79.53%</span></div><div class="tc-bar-track"><div class="tc-bar-fill" style="width:79.53%;background:var(--model1)"></div></div><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase">Trades/Month</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--cream2);font-weight:700">~19.5</span></div><div class="tc-bar-track"><div class="tc-bar-fill" style="width:80%;background:rgba(90,143,168,0.5)"></div></div><div style="display:flex;justify-content:space-between;margin-bottom:5px;margin-top:4px"><span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase">Win Avg Time</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--cream2);font-weight:700">~14h</span></div><div class="tc-bar-track"><div class="tc-bar-fill" style="width:90%;background:rgba(90,143,168,0.3)"></div></div><div class="tc-tagline">ถี่กว่า · รอนานกว่า · แม่นพอสมควร</div></div>
+      <div class="tradeoff-card" style="--tc-color:var(--model2)"><div class="tc-model">Model II</div><div class="tc-name">Expansion Sweep</div><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase">Winrate</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--model2);font-weight:700">77.35%</span></div><div class="tc-bar-track"><div class="tc-bar-fill" style="width:77.35%;background:var(--model2)"></div></div><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase">Trades/Month</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--cream2);font-weight:700">~17.2</span></div><div class="tc-bar-track"><div class="tc-bar-fill" style="width:70%;background:rgba(158,122,74,0.5)"></div></div><div style="display:flex;justify-content:space-between;margin-bottom:5px;margin-top:4px"><span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase">Win Avg Time</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--cream2);font-weight:700">~6h</span></div><div class="tc-bar-track"><div class="tc-bar-fill" style="width:38%;background:rgba(158,122,74,0.3)"></div></div><div class="tc-tagline">สมดุล · เร็วกว่า · บ่อยพอดี</div></div>
+      <div class="tradeoff-card" style="--tc-color:var(--model3)"><div class="tc-model">Model III</div><div class="tc-name">Extreme Sweep</div><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase">Winrate</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--model3);font-weight:700">84.34%</span></div><div class="tc-bar-track"><div class="tc-bar-fill" style="width:84.34%;background:var(--model3)"></div></div><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase">Trades/Month</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--cream2);font-weight:700">~12.3</span></div><div class="tc-bar-track"><div class="tc-bar-fill" style="width:50%;background:rgba(74,158,107,0.4)"></div></div><div style="display:flex;justify-content:space-between;margin-bottom:5px;margin-top:4px"><span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase">Win Avg Time</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--cream2);font-weight:700">~5h</span></div><div class="tc-bar-track"><div class="tc-bar-fill" style="width:31%;background:rgba(74,158,107,0.3)"></div></div><div class="tc-tagline">น้อยกว่า · เร็วที่สุด · แม่นที่สุด</div></div>
+    </div>
+  </div>
+
+  <!-- INSIGHT 2 -->
+  <div class="section-heading"><h3>เวลาบอกทุกอย่าง</h3><span>The ATE Window Principle</span></div>
+  <div class="time-block">
+    <div class="insight-label">Insight 02</div>
+    <div class="time-visual">
+      <div>
+        <div class="time-row"><div class="time-row-label"><div class="time-dot" style="background:var(--win)"></div><span class="time-row-name">ออเดอร์ที่ชนะ (Win)</span></div><div class="time-row-val" style="color:var(--win)">7.11 ชั่วโมง</div><div class="time-track"><div class="time-fill" style="width:45.9%;background:var(--win)"></div></div></div>
+        <div style="margin:8px 0 20px 18px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.08em">← ถึง TP เร็ว</div>
+        <div class="time-row"><div class="time-row-label"><div class="time-dot" style="background:var(--lose)"></div><span class="time-row-name">ออเดอร์ที่แพ้ (Loss)</span></div><div class="time-row-val" style="color:var(--lose)">15.50 ชั่วโมง</div><div class="time-track"><div class="time-fill" style="width:100%;background:var(--lose)"></div></div></div>
+        <div style="margin:8px 0 0 18px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.08em">← ค้างนาน แล้วโดน SL</div>
+      </div>
+      <div class="time-insight">
+        <div class="time-ratio">×2.18</div>
+        <div class="time-ratio-sub">ออเดอร์ที่แพ้ใช้เวลานานกว่าออเดอร์ที่ชนะ</div>
+        <div style="height:1px;background:var(--border2);margin:16px 0"></div>
+        <div style="font-size:14px;color:var(--cream2);line-height:1.8">ถ้าออเดอร์ไม่ถึง TP ภายในกรอบเวลาที่คาด <strong style="color:var(--cream)">Edge ของ Setup นั้นเริ่มเสื่อมลงแล้ว</strong> นี่คือที่มาของ <strong style="color:var(--green)">ATE Window</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSIGHT 3 -->
+  <div class="section-heading"><h3>Combined Opportunity</h3><span>โอกาสเทรดต่อเดือน · รวม 3 Model</span></div>
+  <div class="opportunity-block">
+    <div class="insight-label">Insight 03</div>
+    <p style="font-size:14px;color:var(--cream2);max-width:700px;line-height:1.8">เมื่อรัน Pro Indicator ครบทั้ง 3 Model พร้อมกัน โอกาสเทรดต่อเดือนในแต่ละคู่เงินจะสูงกว่าการใช้ Model เดียวอย่างมีนัยสำคัญ</p>
+    <div class="opp-grid" id="oppGrid"></div>
+  </div>
+
+  <!-- INSIGHT 4 -->
+  <div class="section-heading"><h3>Model Trade-off</h3><span>Accuracy · Frequency · Speed</span></div>
+  <div class="radar-block">
+    <div class="insight-label">Insight 04</div>
+    <p style="font-size:14px;color:var(--cream2);max-width:700px;line-height:1.8">ทั้ง 3 Model ไม่มีตัวไหนดีกว่าทุกด้าน แต่ละตัวเก่งคนละมิติ — เลือกใช้ตามสไตล์ หรือรันพร้อมกันทั้ง 3 เพื่อ Edge ที่ครบที่สุด</p>
+    <div class="radar-layout">
+      <canvas id="radarChart" width="400" height="400"></canvas>
+      <div>
+        <div class="radar-model-item"><div class="radar-model-label" style="color:var(--model1)"><span class="radar-dot" style="background:var(--model1)"></span>Model I · Early Sweep</div><div class="radar-model-name">ถี่ · รอ · สะสม</div><div class="radar-model-desc">เหมาะสำหรับคนที่ต้องการ Volume สูง ยอมรอออเดอร์นานกว่า แต่ได้ Signal บ่อยที่สุด</div></div>
+        <div class="radar-model-item"><div class="radar-model-label" style="color:var(--model2)"><span class="radar-dot" style="background:var(--model2)"></span>Model II · Expansion</div><div class="radar-model-name">สมดุล · เร็ว · ยืดหยุ่น</div><div class="radar-model-desc">จุดสมดุลระหว่างความถี่กับความแม่น เหมาะสำหรับคนที่เพิ่งเริ่มต้นกับระบบ</div></div>
+        <div class="radar-model-item"><div class="radar-model-label" style="color:var(--model3)"><span class="radar-dot" style="background:var(--model3)"></span>Model III · Extreme</div><div class="radar-model-name">แม่น · เร็ว · คัดสรร</div><div class="radar-model-desc">Winrate สูงที่สุด จบเร็วที่สุด แต่ Signal น้อยที่สุด เหมาะกับคนที่เน้นคุณภาพมากกว่าปริมาณ</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SECTION A: PROBABILITY SIMULATOR ═══ -->
+  <div class="section-heading"><h3>Probability Simulator</h3><span>โอกาสทางสถิติจากข้อมูลจริง</span></div>
+  <div class="tool-block">
+    <div class="insight-label">Tool 01</div>
+    <p style="font-size:14px;color:var(--cream2);max-width:700px;line-height:1.8;margin-bottom:20px">เลือก Model และจำนวนเทรด ระบบจะคำนวณโอกาสที่จะเจอ Consecutive Win/Loss และ Max Drawdown จากค่าสถิติจริงของระบบ</p>
+    <div class="tool-controls">
+      <div class="ctrl-group">
+        <div class="ctrl-label">Model</div>
+        <select id="simModel" onchange="runSimulator()">
+          <option value="all">All Models (80.41% / RR 0.33)</option>
+          <option value="1">Model I — Early Sweep (79.53% / RR 0.33)</option>
+          <option value="2">Model II — Expansion (77.35% / RR 0.35)</option>
+          <option value="3">Model III — Extreme (84.34% / RR 0.23)</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <div class="ctrl-label">จำนวนเทรด</div>
+        <select id="simTrades" onchange="runSimulator()">
+          <option value="50">50 ครั้ง</option>
+          <option value="100" selected>100 ครั้ง</option>
+          <option value="200">200 ครั้ง</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <div class="ctrl-label">Risk % ต่อออเดอร์</div>
+        <select id="simRisk" onchange="runSimulator()">
+          <option value="0.5">0.5%</option>
+          <option value="1.0" selected>1.0%</option>
+          <option value="2.0">2.0%</option>
+          <option value="3.0">3.0%</option>
+          <option value="4.0">4.0%</option>
+          <option value="5.0">5.0%</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="sim-grid">
+      <!-- Consecutive -->
+      <div class="sim-panel">
+        <div class="sim-panel-title">Consecutive Probability</div>
+        <div class="sim-panel-sub">โอกาสเจออย่างน้อย 1 รอบ ในจำนวนเทรดที่เลือก</div>
+        <div id="consec-results"></div>
+      </div>
+      <!-- Drawdown -->
+      <div class="sim-panel">
+        <div class="sim-panel-title">Expected Drawdown Range</div>
+        <div class="sim-panel-sub">ช่วง Drawdown ที่คาดจากสถิติ Binomial</div>
+        <div id="dd-results"></div>
+      </div>
+    </div>
+
+    <!-- Summary stats -->
+    <!-- Summary stats -->
+    <div style="margin-top:20px;background:#1c1c1e;border:1px solid #2e2e30;border-radius:6px;overflow:hidden;">
+      <div style="padding:14px 16px;border-bottom:1px solid #2e2e30;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:#4a9e6b;">Statistical Parameters — Model ที่เลือก</div>
+      <div id="sim-params"></div>
+    </div>
+  </div>
+
+  <!-- ═══ SECTION B: POSITION SIZE CALCULATOR ═══ -->
+  <div class="section-heading"><h3>Position Size Calculator</h3><span>คำนวณ Lot Size จากความเสี่ยงที่รับได้</span></div>
+  <div class="tool-block">
+    <div class="insight-label">Tool 02</div>
+    <p style="font-size:14px;color:var(--cream2);max-width:700px;line-height:1.8;margin-bottom:20px">กรอกจุดเข้า จุด Stop Loss และขนาดพอร์ต ระบบจะคำนวณ Lot Size ที่เหมาะสมกับ Risk % ที่เลือก</p>
+
+    <div class="calc-grid">
+      <div class="calc-input-panel">
+        <div style="font-family:'DM Serif Display',serif;font-size:18px;color:var(--cream);margin-bottom:20px;">ข้อมูลที่ต้องกรอก</div>
+
+        <div class="calc-field">
+          <label class="calc-field-label">ราคาจุดเข้า (Entry Price)</label>
+          <input type="number" id="calcEntry" placeholder="เช่น 1.25430" step="0.00001" oninput="runCalculator()">
+        </div>
+        <div class="calc-field">
+          <label class="calc-field-label">ราคา Stop Loss</label>
+          <input type="number" id="calcSL" placeholder="เช่น 1.25230" step="0.00001" oninput="runCalculator()">
+        </div>
+        <div class="calc-field">
+          <label class="calc-field-label">ขนาดพอร์ต (USD)</label>
+          <input type="number" id="calcBalance" placeholder="เช่น 10000" oninput="runCalculator()">
+        </div>
+        <div class="calc-field">
+          <label class="calc-field-label">Risk % ต่อออเดอร์</label>
+          <select id="calcRisk" onchange="runCalculator()">
+            <option value="0.5">0.5%</option>
+            <option value="1.0" selected>1.0%</option>
+            <option value="2.0">2.0%</option>
+            <option value="3.0">3.0%</option>
+            <option value="4.0">4.0%</option>
+            <option value="5.0">5.0%</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="calc-result-panel">
+        <div style="font-family:'DM Serif Display',serif;font-size:18px;color:var(--cream);margin-bottom:20px;">ผลการคำนวณ</div>
+        <div id="calc-results">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);text-align:center;padding:40px 0;">กรอกข้อมูลทางซ้ายเพื่อคำนวณ</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ TOOL 03: MONTE CARLO ═══ -->
+  <div class="section-heading"><h3>Monte Carlo Simulation</h3><span>จำลองผลการเทรด 1,000 รอบ</span></div>
+  <div class="tool-block">
+    <div class="insight-label">Tool 03</div>
+    <p style="font-size:14px;color:#b0b0ac;max-width:700px;line-height:1.8;margin-bottom:20px">สุ่มจำลองผลการเทรดตามสถิติจริงของระบบ เพื่อให้เห็นว่าพอร์ตจะกระจายตัวอย่างไรในหลากหลายสถานการณ์</p>
+    <div class="tool-controls">
+      <div class="ctrl-group"><div class="ctrl-label">Model</div>
+        <select id="mcModel" onchange="runMonteCarlo()">
+          <option value="all">All Models (80.41%)</option>
+          <option value="1">Model I — Early (79.53%)</option>
+          <option value="2">Model II — Expansion (77.35%)</option>
+          <option value="3">Model III — Extreme (84.34%)</option>
+        </select>
+      </div>
+      <div class="ctrl-group"><div class="ctrl-label">จำนวนเทรด</div>
+        <select id="mcTrades" onchange="runMonteCarlo()">
+          <option value="50">50 ครั้ง</option>
+          <option value="100" selected>100 ครั้ง</option>
+          <option value="200">200 ครั้ง</option>
+          <option value="500">500 ครั้ง</option>
+        </select>
+      </div>
+      <div class="ctrl-group"><div class="ctrl-label">Risk % / Trade</div>
+        <select id="mcRisk" onchange="runMonteCarlo()">
+          <option value="0.5">0.5%</option>
+          <option value="1.0" selected>1.0%</option>
+          <option value="2.0">2.0%</option>
+          <option value="3.0">3.0%</option>
+          <option value="4.0">4.0%</option>
+          <option value="5.0">5.0%</option>
+        </select>
+      </div>
+      <div class="ctrl-group"><div class="ctrl-label">ขนาดพอร์ต (USD)</div>
+        <select id="mcBalance" onchange="runMonteCarlo()">
+          <option value="1000">$1,000</option>
+          <option value="5000">$5,000</option>
+          <option value="10000" selected>$10,000</option>
+          <option value="50000">$50,000</option>
+          <option value="100000">$100,000</option>
+        </select>
+      </div>
+      <div class="ctrl-group"><div class="ctrl-label">จำนวน Simulations</div>
+        <select id="mcRuns" onchange="runMonteCarlo()">
+          <option value="100">100 รอบ</option>
+          <option value="500" selected>500 รอบ</option>
+          <option value="1000">1,000 รอบ</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="mc-layout" style="display:grid;grid-template-columns:1fr 280px;gap:20px;align-items:start">
+      <div style="background:#1c1c1e;border:1px solid #2e2e30;border-radius:6px;padding:20px;">
+        <canvas id="mcCanvas" width="700" height="280" style="width:100%;height:auto;display:block;"></canvas>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div style="background:#1c1c1e;border:1px solid #2e2e30;border-radius:6px;padding:20px;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:#4a9e6b;margin-bottom:14px;">Simulation Results</div>
+          <div id="mc-results"></div>
+        </div>
+        <div style="background:#1c1c1e;border:1px solid #2e2e30;border-radius:6px;padding:20px;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:#4a9e6b;margin-bottom:12px;">Final Balance Distribution</div>
+          <canvas id="mcDistCanvas" width="240" height="120" style="width:100%;height:auto;display:block;"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ TOOL 04: KELLY CRITERION ═══ -->
+  <div class="section-heading"><h3>Kelly Criterion</h3><span>Optimal Position Size Calculator</span></div>
+  <div class="tool-block">
+    <div class="insight-label">Tool 04</div>
+    <p style="font-size:14px;color:#b0b0ac;max-width:700px;line-height:1.8;margin-bottom:20px">Kelly Criterion คือสูตรคณิตศาสตร์ที่คำนวณ Position Size ที่ทำให้พอร์ตเติบโตเร็วที่สุดในระยะยาว โดยไม่เสี่ยงหมดตัว</p>
+
+    <div class="tool-controls">
+      <div class="ctrl-group"><div class="ctrl-label">Model</div>
+        <select id="kellyModel" onchange="runKelly()">
+          <option value="all">All Models (80.41% / RR 0.33)</option>
+          <option value="1">Model I — Early (79.53% / RR 0.33)</option>
+          <option value="2">Model II — Expansion (77.35% / RR 0.35)</option>
+          <option value="3">Model III — Extreme (84.34% / RR 0.23)</option>
+        </select>
+      </div>
+      <div class="ctrl-group"><div class="ctrl-label">Kelly Strategy</div>
+        <select id="kellyStrategy" onchange="onKellyStrategyChange()">
+          <option value="quarter">⬤ ¼ Kelly — Recommended</option>
+          <option value="half">⬤ ½ Kelly — Moderate</option>
+          <option value="full">⬤ Full Kelly — Maximum</option>
+          <option value="custom">✎ Custom Risk%</option>
+        </select>
+      </div>
+      <div class="ctrl-group" id="kellyCustomGroup" style="display:none;">
+        <div class="ctrl-label">Risk % (Custom)</div>
+        <select id="kellyRisk" onchange="runKelly()">
+          <option value="0.5">0.5%</option>
+          <option value="1.0" selected>1.0%</option>
+          <option value="2.0">2.0%</option>
+          <option value="3.0">3.0%</option>
+          <option value="4.0">4.0%</option>
+          <option value="5.0">5.0%</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Strategy Warning Banner -->
+    <div id="kelly-warning-banner" style="margin-bottom:20px;"></div>
+
+    <div class="kelly-layout" style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+      <!-- Gauge -->
+      <div style="background:#1c1c1e;border:1px solid #2e2e30;border-radius:6px;padding:24px;text-align:center;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:#5c5c60;margin-bottom:16px;">Risk Zone Indicator</div>
+        <canvas id="kellyGauge" width="260" height="150" style="width:100%;max-width:260px;height:auto;display:block;margin:0 auto 16px;"></canvas>
+        <div id="kelly-zone-label" style="font-family:'DM Serif Display',serif;font-size:20px;"></div>
+        <div id="kelly-zone-desc" style="font-size:12px;color:#b0b0ac;margin-top:6px;line-height:1.6;"></div>
+      </div>
+      <!-- Comparison -->
+      <div style="background:#1c1c1e;border:1px solid #2e2e30;border-radius:6px;padding:24px;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:#5c5c60;margin-bottom:16px;">Kelly Comparison</div>
+        <div id="kelly-results"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ TOOL 05: BREAK-EVEN ANALYSIS ═══ -->
+  <div class="section-heading"><h3>Break-even Analysis</h3><span>Margin of Safety ของระบบ</span></div>
+  <div class="tool-block">
+    <div class="insight-label">Tool 05</div>
+    <p style="font-size:14px;color:#b0b0ac;max-width:700px;line-height:1.8;margin-bottom:20px">ถ้า Winrate ลดลงจากนี้ ระบบจะยังทำกำไรได้ถึงเมื่อไหร่ — Buffer ที่มีอยู่บอกว่าระบบมีความทนทานต่อความผันผวนแค่ไหน</p>
+    <div class="tool-controls">
+      <div class="ctrl-group"><div class="ctrl-label">Model</div>
+        <select id="beModel" onchange="runBreakeven()">
+          <option value="all">All Models (80.41%)</option>
+          <option value="1">Model I — Early (79.53%)</option>
+          <option value="2">Model II — Expansion (77.35%)</option>
+          <option value="3">Model III — Extreme (84.34%)</option>
+        </select>
+      </div>
+      <div class="ctrl-group"><div class="ctrl-label">RR ที่ใช้จริง</div>
+        <select id="beRR" onchange="runBreakeven()">
+          <option value="0.23">0.23 (Model III Default)</option>
+          <option value="0.33" selected>0.33 (Model I/All Default)</option>
+          <option value="0.35">0.35 (Model II Default)</option>
+          <option value="0.50">0.50</option>
+          <option value="0.75">0.75</option>
+          <option value="1.00">1.00</option>
+        </select>
+      </div>
+      <div class="ctrl-group"><div class="ctrl-label">Stress Test</div>
+        <select id="beStress" onchange="runBreakeven()">
+          <option value="1">Winrate ลด ±1%</option>
+          <option value="3" selected>Winrate ลด ±3%</option>
+          <option value="5">Winrate ลด ±5%</option>
+          <option value="10">Winrate ลด ±10%</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="be-layout" style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+      <!-- Buffer Visual -->
+      <div style="background:#1c1c1e;border:1px solid #2e2e30;border-radius:6px;padding:24px;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:#5c5c60;margin-bottom:20px;">Winrate Buffer</div>
+        <div id="be-buffer"></div>
+      </div>
+      <!-- Stress Test Table -->
+      <div style="background:#1c1c1e;border:1px solid #2e2e30;border-radius:6px;padding:24px;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:#5c5c60;margin-bottom:20px;">Stress Test — ถ้า Winrate แย่ลง</div>
+        <div id="be-stress"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DETAILED TABLE -->
+  <div class="filter-row">
+    <div class="section-heading" style="margin-bottom:0"><h3>Detailed Statistics</h3><span>คลิกชื่อคอลัมน์เพื่อเรียงลำดับ</span></div>
+    <div class="tab-group">
+      <button class="tab-btn active" data-model="all" onclick="filterModel('all',this)">All Models</button>
+      <button class="tab-btn" data-model="1" onclick="filterModel('1',this)">Model I</button>
+      <button class="tab-btn" data-model="2" onclick="filterModel('2',this)">Model II</button>
+      <button class="tab-btn" data-model="3" onclick="filterModel('3',this)">Model III</button>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table id="mainTable">
+      <thead><tr>
+        <th data-key="pair" data-type="string">คู่เงิน <span class="sort-icon">↕</span></th>
+        <th data-key="model" data-type="num">Model <span class="sort-icon">↕</span></th>
+        <th data-key="trades" data-type="num">จำนวนการเทรด <span class="sort-icon">↕</span></th>
+        <th data-key="winrate" data-type="num">Winrate <span class="sort-icon">↕</span></th>
+        <th data-key="pf" data-type="num">Profit Factor <span class="sort-icon">↕</span></th>
+        <th data-key="dd" data-type="num">Max Drawdown <span class="sort-icon">↕</span></th>
+        <th data-key="winH" data-type="num">Win ถือเฉลี่ย (ชม.) <span class="sort-icon">↕</span></th>
+        <th data-key="winBars" data-type="num">Win ถือเฉลี่ย (แท่ง) <span class="sort-icon">↕</span></th>
+        <th data-key="lossH" data-type="num">Loss ถือเฉลี่ย (ชม.) <span class="sort-icon">↕</span></th>
+        <th data-key="tradeWk" data-type="num">เทรดต่อสัปดาห์ <span class="sort-icon">↕</span></th>
+        <th data-key="tradeMo" data-type="num">เทรดต่อเดือน <span class="sort-icon">↕</span></th>
+      </tr></thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <footer>
+    <div style="width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--green-dim),transparent);opacity:0.4;"></div>
+
+    <a href="https://docs.google.com/spreadsheets/d/1SEm1IMAw8oRXyVSAQc0jYsTh3FiI3xUt3qnTAvdM9hs/edit?usp=sharing"
+       target="_blank" rel="noopener"
+       style="display:inline-flex;align-items:center;gap:10px;
+              background:rgba(74,158,107,0.08);
+              border:1px solid rgba(74,158,107,0.3);
+              color:#4a9e6b;
+              font-family:'JetBrains Mono',monospace;
+              font-size:12px;letter-spacing:0.1em;text-transform:uppercase;
+              padding:14px 28px;border-radius:6px;
+              text-decoration:none;
+              transition:background 0.2s,border-color 0.2s;"
+       onmouseover="this.style.background='rgba(74,158,107,0.16)';this.style.borderColor='rgba(74,158,107,0.6)';"
+       onmouseout="this.style.background='rgba(74,158,107,0.08)';this.style.borderColor='rgba(74,158,107,0.3)';">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+        <line x1="16" y1="13" x2="8" y2="13"></line>
+        <line x1="16" y1="17" x2="8" y2="17"></line>
+        <polyline points="10 9 9 9 8 9"></polyline>
+      </svg>
+      ดูข้อมูลต้นฉบับ — Google Sheet
+    </a>
+
+    <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+      <div class="footer-left">Less Complexity. More Edge.</div>
+      <div class="footer-right">Phitsanukhom Chaiyavet · 5 Minute Trader · 2021–2026</div>
+    </div>
+  </footer>
+</div>
+
+<script>
+// ── DATA ──
+const mColors = {1:'#5a8fa8',2:'#9e7a4a',3:'#4a9e6b'};
+const mShort  = {1:'Early Sweep',2:'Expansion',3:'Extreme'};
+
+const modelStats = {
+  all: { wr:0.8041, rr:0.33, label:'All Models' },
+  1:   { wr:0.7953, rr:0.33, label:'Model I · Early Sweep' },
+  2:   { wr:0.7735, rr:0.35, label:'Model II · Expansion' },
+  3:   { wr:0.8434, rr:0.23, label:'Model III · Extreme' },
+};
+
+const rawData = [
+  {pair:'AUDCAD',model:1,trades:1052,winrate:0.7695,pf:1.201,dd:0.2192,winH:12,winBars:144,lossH:22,tradeWk:4.19,tradeMo:18.17},
+  {pair:'AUDCHF',model:1,trades:346,winrate:0.8237,pf:1.924,dd:0.2261,winH:13,winBars:156,lossH:31,tradeWk:3.99,tradeMo:17.32},
+  {pair:'AUDNZD',model:1,trades:364,winrate:0.8552,pf:2.244,dd:0.0813,winH:13,winBars:156,lossH:35,tradeWk:4.60,tradeMo:19.90},
+  {pair:'GBPNZD',model:1,trades:731,winrate:0.777,pf:1.202,dd:0.1771,winH:15,winBars:180,lossH:26,tradeWk:4.45,tradeMo:19.33},
+  {pair:'GBPCHF',model:1,trades:845,winrate:0.7976,pf:1.409,dd:0.3901,winH:12,winBars:144,lossH:25,tradeWk:4.76,tradeMo:20.70},
+  {pair:'EURCAD',model:1,trades:924,winrate:0.776,pf:1.180,dd:0.2647,winH:10,winBars:120,lossH:22,tradeWk:4.63,tradeMo:20.11},
+  {pair:'EURNZD',model:1,trades:813,winrate:0.7995,pf:1.410,dd:0.2133,winH:12,winBars:144,lossH:25,tradeWk:5.06,tradeMo:22.00},
+  {pair:'EURCHF',model:1,trades:786,winrate:0.7837,pf:1.462,dd:0.3794,winH:12,winBars:144,lossH:30,tradeWk:4.31,tradeMo:18.70},
+  {pair:'CADCHF',model:1,trades:825,winrate:0.7867,pf:1.440,dd:0.4626,winH:12,winBars:144,lossH:24,tradeWk:4.00,tradeMo:17.39},
+  {pair:'NZDCAD',model:1,trades:805,winrate:0.7702,pf:1.335,dd:0.3217,winH:12,winBars:144,lossH:25,tradeWk:4.41,tradeMo:19.16},
+  {pair:'NZDCHF',model:1,trades:869,winrate:0.8067,pf:1.562,dd:0.2565,winH:11,winBars:132,lossH:25,tradeWk:4.52,tradeMo:19.64},
+  {pair:'AUDCAD',model:2,trades:921,winrate:0.759,pf:1.194,dd:0.3063,winH:5,winBars:60,lossH:12,tradeWk:4.01,tradeMo:17.44},
+  {pair:'AUDCHF',model:2,trades:913,winrate:0.7941,pf:1.699,dd:0.2523,winH:6,winBars:72,lossH:11,tradeWk:5.03,tradeMo:21.86},
+  {pair:'AUDNZD',model:2,trades:844,winrate:0.8033,pf:1.957,dd:0.2941,winH:6,winBars:72,lossH:14,tradeWk:4.65,tradeMo:20.17},
+  {pair:'GBPNZD',model:2,trades:899,winrate:0.7586,pf:1.145,dd:0.4696,winH:5,winBars:60,lossH:10,tradeWk:4.95,tradeMo:21.49},
+  {pair:'GBPCHF',model:2,trades:973,winrate:0.7811,pf:1.328,dd:0.2640,winH:4,winBars:48,lossH:7,tradeWk:5.36,tradeMo:23.31},
+  {pair:'EURCAD',model:2,trades:1006,winrate:0.7555,pf:1.138,dd:0.2625,winH:5,winBars:60,lossH:8,tradeWk:5.54,tradeMo:24.06},
+  {pair:'EURNZD',model:2,trades:878,winrate:0.7631,pf:1.136,dd:0.2595,winH:6,winBars:72,lossH:13,tradeWk:4.83,tradeMo:21.00},
+  {pair:'EURCHF',model:2,trades:1003,winrate:0.7697,pf:1.313,dd:0.2504,winH:5,winBars:60,lossH:7,tradeWk:5.52,tradeMo:23.99},
+  {pair:'CADCHF',model:2,trades:996,winrate:0.7841,pf:1.299,dd:0.2939,winH:5,winBars:60,lossH:7,tradeWk:5.48,tradeMo:23.79},
+  {pair:'NZDCAD',model:2,trades:908,winrate:0.772,pf:1.401,dd:0.3059,winH:5,winBars:60,lossH:11,tradeWk:5.00,tradeMo:21.71},
+  {pair:'NZDCHF',model:2,trades:870,winrate:0.7678,pf:1.228,dd:0.3976,winH:6,winBars:72,lossH:12,tradeWk:4.79,tradeMo:20.80},
+  {pair:'AUDCAD',model:3,trades:646,winrate:0.8467,pf:1.391,dd:0.0448,winH:4,winBars:48,lossH:12,tradeWk:3.16,tradeMo:13.74},
+  {pair:'AUDCHF',model:3,trades:594,winrate:0.8586,pf:1.767,dd:0.0286,winH:5,winBars:60,lossH:10,tradeWk:3.14,tradeMo:13.66},
+  {pair:'AUDNZD',model:3,trades:544,winrate:0.8695,pf:1.918,dd:0.0528,winH:3,winBars:36,lossH:12,tradeWk:2.99,tradeMo:13.02},
+  {pair:'GBPNZD',model:3,trades:593,winrate:0.8331,pf:1.341,dd:0.2442,winH:4,winBars:48,lossH:10,tradeWk:2.99,tradeMo:13.00},
+  {pair:'GBPCHF',model:3,trades:703,winrate:0.8165,pf:1.154,dd:0.2388,winH:3,winBars:36,lossH:7,tradeWk:2.75,tradeMo:11.96},
+  {pair:'EURCAD',model:3,trades:742,winrate:0.8383,pf:1.255,dd:0.1591,winH:3,winBars:36,lossH:9,tradeWk:2.76,tradeMo:12.00},
+  {pair:'EURNZD',model:3,trades:648,winrate:0.8349,pf:1.272,dd:0.1507,winH:4,winBars:48,lossH:12,tradeWk:2.73,tradeMo:11.85},
+  {pair:'EURCHF',model:3,trades:738,winrate:0.8401,pf:1.453,dd:0.2556,winH:3,winBars:36,lossH:6,tradeWk:2.52,tradeMo:10.98},
+  {pair:'CADCHF',model:3,trades:702,winrate:0.8376,pf:1.303,dd:0.2872,winH:2,winBars:24,lossH:9,tradeWk:2.53,tradeMo:11.00},
+  {pair:'NZDCAD',model:3,trades:640,winrate:0.8484,pf:1.524,dd:0.1604,winH:4,winBars:48,lossH:10,tradeWk:2.42,tradeMo:10.52},
+  {pair:'NZDCHF',model:3,trades:568,winrate:0.8521,pf:1.672,dd:0.2973,winH:4,winBars:48,lossH:12,tradeWk:2.32,tradeMo:10.07},
+];
+
+const pairSummary=[
+  {pair:'AUDNZD',winrate:0.8427,pf:2.04},{pair:'AUDCHF',winrate:0.8257,pf:1.797},
+  {pair:'NZDCHF',winrate:0.809,pf:1.487},{pair:'CADCHF',winrate:0.803,pf:1.347},
+  {pair:'EURNZD',winrate:0.7993,pf:1.273},{pair:'EURCHF',winrate:0.798,pf:1.409},
+  {pair:'GBPCHF',winrate:0.7987,pf:1.297},{pair:'NZDCAD',winrate:0.7967,pf:1.42},
+  {pair:'GBPNZD',winrate:0.7897,pf:1.229},{pair:'EURCAD',winrate:0.79,pf:1.191},
+  {pair:'AUDCAD',winrate:0.792,pf:1.262},
+];
+const pairs=['AUDCAD','AUDCHF','AUDNZD','GBPNZD','GBPCHF','EURCAD','EURNZD','EURCHF','CADCHF','NZDCAD','NZDCHF'];
+
+// ── MATH HELPERS ──
+function binomialCoeff(n,k){
+  if(k<0||k>n) return 0;
+  if(k===0||k===n) return 1;
+  let c=1;
+  for(let i=0;i<Math.min(k,n-k);i++){c=c*(n-i)/(i+1);}
+  return c;
+}
+
+// P(exactly k losses in n trials)
+function binomP(n,k,p){return binomialCoeff(n,k)*Math.pow(p,k)*Math.pow(1-p,n-k);}
+
+// P(at least one run of k consecutive losses in n trials) — approximation
+function probRunExists(n,k,p){
+  // Using complement: P(no run of k) via DP
+  const q=p; // prob of loss
+  // dp[i] = prob of no run of k in first i trials
+  const dp=new Array(n+1).fill(0);
+  dp[0]=1;
+  for(let i=1;i<=n;i++){
+    dp[i]=dp[i-1]; // extend without starting a run
+    // subtract: sequences where position i ends a run of exactly k starting at position i-k+1
+    // simplified recurrence: P(no k-run in n) ≈ using standard DP
+    let sub=0;
+    if(i>=k){
+      // prob of run of exactly k at positions (i-k+1..i)
+      sub=Math.pow(1-q,1)*Math.pow(q,k)*(i-k>=0?dp[i-k-1]||1:1);
+      // more precise:
+      sub=(i>k?dp[i-k-1]:1)*Math.pow(q,k)*(i-k>0?1-q:1);
+    }
+    dp[i]=dp[i-1]-sub;
+    if(dp[i]<0) dp[i]=0;
+  }
+  return Math.max(0,Math.min(1, 1-dp[n]));
+}
+
+// Simpler & more accurate: P(at least one run of k) using Markov chain approach
+function probConsecRun(n, k, pEvent) {
+  // pEvent = prob of the event (loss or win) per trial
+  // State = current streak length (0..k-1), state k = absorbing (run happened)
+  // dp[i][j] = prob of being in state j after i trials without a run of k
+  if(k<=0) return 1;
+  const p = pEvent;
+  const q = 1-p;
+  // states 0..k-1: streak length; we track prob of NOT yet having k-run
+  let state = new Array(k).fill(0);
+  state[0] = 1; // start: streak=0
+
+  for(let t=0;t<n;t++){
+    const next = new Array(k).fill(0);
+    for(let s=0;s<k;s++){
+      if(state[s]===0) continue;
+      // event occurs → streak becomes s+1
+      if(s+1 < k) next[s+1] += state[s]*p;
+      // else: s+1 === k → absorbed (run happened), not counted in next
+      // event does not occur → streak resets to 0
+      next[0] += state[s]*q;
+    }
+    state = next;
+  }
+  const pNoRun = state.reduce((a,b)=>a+b,0);
+  return Math.max(0,Math.min(1, 1-pNoRun));
+}
+
+// Expected losses in N trades
+function expectedLosses(n, wr){ return n*(1-wr); }
+
+// Expected max consecutive losses (approximation)
+function expectedMaxConsec(n, p_loss){
+  return Math.log(n*(1-p_loss)+0.5)/Math.log(1/p_loss);
+}
+
+// Expected Max Drawdown given risk% per trade and winrate/rr
+function calcDD(n, wr, rr, riskPct){
+  const p_loss = 1-wr;
+  // Expected max consecutive losses
+  const maxConsecLoss = Math.ceil(expectedMaxConsec(n, p_loss));
+  // Each loss = riskPct, each win = riskPct*rr
+  const expectedDD = maxConsecLoss * riskPct;
+  // Worst case: rare event (99th percentile) – about 2x expected
+  const worstDD = Math.min(expectedDD * 2.2, 100);
+  return { expected: expectedDD, worst: worstDD, maxConsecLoss };
+}
+
+// ── SIMULATOR ──
+function runSimulator(){
+  const modelKey = document.getElementById('simModel').value;
+  const n = parseInt(document.getElementById('simTrades').value);
+  const riskPct = parseFloat(document.getElementById('simRisk').value);
+  const stats = modelStats[modelKey];
+  const wr = stats.wr;
+  const rr = stats.rr;
+  const p_loss = 1-wr;
+  const p_win  = wr;
+
+  // Consecutive Loss probabilities
+  const lossRuns = [2,3,4,5];
+  const winRuns  = [3,5,7,10];
+
+  const consecHTML = [
+    `<div style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border2)">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--lose);margin-bottom:12px">Consecutive Loss</div>
+      ${lossRuns.map(k=>{
+        const prob = probConsecRun(n,k,p_loss)*100;
+        const col = prob>75?'#b05050':prob>40?'#9e7a4a':'#5a8fa8';
+        return `<div class="prob-row">
+          <div class="prob-row-header">
+            <span class="prob-desc">Loss ${k} ครั้งติดกัน</span>
+            <span class="prob-pct" style="color:${col}">${prob.toFixed(1)}%</span>
+          </div>
+          <div class="prob-track"><div class="prob-fill" style="width:${prob}%;background:${col}"></div></div>
+        </div>`;
+      }).join('')}
+    </div>`,
+    `<div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--win);margin-bottom:12px">Consecutive Win</div>
+      ${winRuns.map(k=>{
+        const prob = probConsecRun(n,k,p_win)*100;
+        const col = prob>75?'#4a9e6b':prob>40?'#5a8fa8':'#9e7a4a';
+        return `<div class="prob-row">
+          <div class="prob-row-header">
+            <span class="prob-desc">Win ${k} ครั้งติดกัน</span>
+            <span class="prob-pct" style="color:${col}">${prob.toFixed(1)}%</span>
+          </div>
+          <div class="prob-track"><div class="prob-fill" style="width:${prob}%;background:${col}"></div></div>
+        </div>`;
+      }).join('')}
+    </div>`
+  ].join('');
+
+  document.getElementById('consec-results').innerHTML = consecHTML;
+
+  // Drawdown
+  const dd = calcDD(n, wr, rr, riskPct);
+  const ddHTML = `
+    <div class="dd-result-grid" style="margin-bottom:20px">
+      <div class="dd-result-item">
+        <div class="dd-result-label">Expected Max DD</div>
+        <div class="dd-result-val" style="color:#9e7a4a">${dd.expected.toFixed(1)}%</div>
+        <div class="dd-result-note">กรณีปกติตามสถิติ</div>
+      </div>
+      <div class="dd-result-item">
+        <div class="dd-result-label">Worst Case DD</div>
+        <div class="dd-result-val" style="color:var(--lose)">${dd.worst.toFixed(1)}%</div>
+        <div class="dd-result-note">กรณีเลวร้าย (~99th)</div>
+      </div>
+    </div>
+    <div style="background:var(--border2);border-radius:4px;overflow:hidden;margin-bottom:20px">
+      <div style="height:12px;background:linear-gradient(90deg,var(--win) 0%,#9e7a4a ${dd.expected/100*100}%,var(--lose) ${dd.worst/100*100}%,var(--border2) 100%)"></div>
+    </div>
+    <div class="sim-stat-row"><span class="sim-stat-key">Max Consec Loss (expected)</span><span class="sim-stat-val" style="color:var(--lose)">${dd.maxConsecLoss} ครั้ง</span></div>
+    <div class="sim-stat-row"><span class="sim-stat-key">Dollar Risk / Trade (1,000 USD)</span><span class="sim-stat-val">$${(10*riskPct).toFixed(2)}</span></div>
+    <div class="sim-stat-row"><span class="sim-stat-key">Expected DD (10,000 USD)</span><span class="sim-stat-val" style="color:#9e7a4a">$${(100*dd.expected).toFixed(0)}</span></div>
+    <div class="sim-stat-row" style="border:none"><span class="sim-stat-key">Worst Case DD (10,000 USD)</span><span class="sim-stat-val" style="color:var(--lose)">$${(100*dd.worst).toFixed(0)}</span></div>
+  `;
+  document.getElementById('dd-results').innerHTML = ddHTML;
+
+  // Params display
+  const expWin = Math.round(n*wr);
+  const expLoss = n-expWin;
+  const params = [
+    {k:'Model',       v:stats.label,                    vc:'#e8e8e4'},
+    {k:'Winrate',     v:(wr*100).toFixed(2)+'%',        vc:'#4a9e6b'},
+    {k:'Loss Rate',   v:((1-wr)*100).toFixed(2)+'%',    vc:'#b05050'},
+    {k:'RR ระบบ',    v:String(rr),                     vc:'#5a8fa8'},
+    {k:'จำนวนเทรด', v:n+' ครั้ง',                     vc:'#e8e8e4'},
+    {k:'Win คาด',    v:'~'+expWin+' ครั้ง',            vc:'#4a9e6b'},
+    {k:'Loss คาด',   v:'~'+expLoss+' ครั้ง',           vc:'#b05050'},
+    {k:'Risk/Trade',  v:riskPct+'%',                    vc:'#9e7a4a'},
+  ];
+  document.getElementById('sim-params').innerHTML = params.map(x=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid #262628;">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#5c5c60;letter-spacing:0.08em;">${x.k}</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:${x.vc};">${x.v}</span>
+    </div>
+  `).join('');
+}
+
+// ── POSITION CALCULATOR ──
+function runCalculator(){
+  const entry   = parseFloat(document.getElementById('calcEntry').value);
+  const sl      = parseFloat(document.getElementById('calcSL').value);
+  const balance = parseFloat(document.getElementById('calcBalance').value);
+  const riskPct = parseFloat(document.getElementById('calcRisk').value);
+
+  if(!entry||!sl||!balance||isNaN(entry)||isNaN(sl)||isNaN(balance)){
+    document.getElementById('calc-results').innerHTML=`<div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);text-align:center;padding:40px 0;">กรอกข้อมูลให้ครบเพื่อคำนวณ</div>`;
+    return;
+  }
+
+  const slPips   = Math.abs(entry-sl)*10000; // assuming 4-digit pair, *10 for 5-digit
+  const slPips5  = Math.abs(entry-sl)*100000; // 5-digit exact
+  const riskUSD  = balance*(riskPct/100);
+  // Standard lot = 100,000 units; 1 pip on standard lot ≈ $10 (for most pairs)
+  const pipValue = 10; // USD per pip per standard lot
+  const lotStd   = riskUSD/(slPips*pipValue);
+  const lotMini  = lotStd*10;
+  const lotMicro = lotStd*100;
+
+  document.getElementById('calc-results').innerHTML=`
+    <div class="result-big">
+      <div class="result-big-label">Lot Size แนะนำ</div>
+      <div class="result-big-val" style="color:var(--green)">${lotStd.toFixed(2)}<span class="result-big-unit">Standard Lot</span></div>
+    </div>
+    <div class="result-row"><span class="result-key">Mini Lot (0.1)</span><span class="result-val" style="color:var(--cream2)">${lotMini.toFixed(1)} Mini</span></div>
+    <div class="result-row"><span class="result-key">Micro Lot (0.01)</span><span class="result-val" style="color:var(--cream2)">${lotMicro.toFixed(0)} Micro</span></div>
+    <div class="result-row"><span class="result-key">Stop Loss Distance</span><span class="result-val">${slPips.toFixed(1)} pips</span></div>
+    <div class="result-row"><span class="result-key">Dollar Risk</span><span class="result-val" style="color:var(--lose)">$${riskUSD.toFixed(2)}</span></div>
+    <div class="result-row"><span class="result-key">Risk % of Portfolio</span><span class="result-val">${riskPct}%</span></div>
+    <div class="result-row" style="border:none"><span class="result-key">Portfolio Size</span><span class="result-val">$${balance.toLocaleString()}</span></div>
+    <div class="calc-disclaimer">* คำนวณบนสมมติฐาน Pip Value = $10/lot สำหรับ Cross Currency pairs ค่าจริงอาจแตกต่างตาม Broker และคู่เงิน ควรตรวจสอบกับ Calculator ของ Broker ก่อนเทรดจริงครับ</div>
+  `;
+}
+
+// ── TABLE ──
+let currentFilter='all', sortKey=null, sortDir='desc';
+
+function pfColor(pf){
+  if(pf>=1.7) return{bg:'rgba(74,158,107,0.1)',border:'rgba(74,158,107,0.35)',text:'#4a9e6b'};
+  if(pf>=1.3) return{bg:'rgba(90,143,168,0.1)',border:'rgba(90,143,168,0.35)',text:'#5a8fa8'};
+  return{bg:'rgba(158,122,74,0.1)',border:'rgba(158,122,74,0.35)',text:'#9e7a4a'};
+}
+
+function rowHTML(d){
+  const c=mColors[d.model],pfc=pfColor(d.pf);
+  return `<tr>
+    <td><span class="td-pair">${d.pair}</span></td>
+    <td><span class="model-tag" style="color:${c};border-color:${c}40;background:${c}0d">${mShort[d.model]}</span></td>
+    <td class="td-mono">${d.trades.toLocaleString()}</td>
+    <td><div class="wr-wrap"><div class="wr-bar"><div class="wr-fill" style="width:${d.winrate*100}%;background:${c}"></div></div><span class="wr-num" style="color:${c}">${(d.winrate*100).toFixed(2)}%</span></div></td>
+    <td><span class="pf-chip" style="color:${pfc.text};border-color:${pfc.border};background:${pfc.bg}">${d.pf.toFixed(3)}</span></td>
+    <td class="td-dd">${(d.dd*100).toFixed(2)}%</td>
+    <td class="td-win">${d.winH} ชม.</td>
+    <td class="td-dim">${d.winBars} แท่ง</td>
+    <td class="td-lose">${d.lossH} ชม.</td>
+    <td class="td-mono">${d.tradeWk.toFixed(2)}</td>
+    <td class="td-mono">${d.tradeMo.toFixed(2)}</td>
+  </tr>`;
+}
+
+function renderTable(){
+  let rows=currentFilter==='all'?[...rawData]:rawData.filter(d=>d.model==currentFilter);
+  if(sortKey){rows.sort((a,b)=>{const va=a[sortKey],vb=b[sortKey];if(typeof va==='string') return sortDir==='asc'?va.localeCompare(vb):vb.localeCompare(va);return sortDir==='asc'?va-vb:vb-va;});}
+  document.getElementById('tableBody').innerHTML=rows.map(rowHTML).join('');
+  document.querySelectorAll('#mainTable th').forEach(th=>{
+    th.classList.remove('sort-asc','sort-desc');
+    const icon=th.querySelector('.sort-icon');
+    if(icon) icon.textContent='↕';
+    if(th.dataset.key===sortKey){th.classList.add(sortDir==='asc'?'sort-asc':'sort-desc');if(icon) icon.textContent=sortDir==='asc'?'↑':'↓';}
+  });
+}
+
+function filterModel(m,btn){document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');currentFilter=m;renderTable();}
+
+document.querySelectorAll('#mainTable th[data-key]').forEach(th=>{
+  th.addEventListener('click',()=>{
+    const key=th.dataset.key;
+    if(sortKey===key){sortDir=sortDir==='desc'?'asc':'desc';}
+    else{sortKey=key;sortDir=th.dataset.type==='string'?'asc':'desc';}
+    renderTable();
+  });
+});
+
+// ── CHART ──
+function renderChart(){
+  document.getElementById('chartArea').innerHTML=pairSummary.map(p=>{
+    const pct=(p.winrate/0.90*100).toFixed(1);
+    const col=p.winrate>=0.84?'#4a9e6b':p.winrate>=0.80?'#5a8fa8':'#9e7a4a';
+    return `<div class="chart-label-row"><div class="c-pair">${p.pair}</div><div class="c-track"><div class="c-fill" style="width:${pct}%;background:${col}18;color:${col};border-right:2px solid ${col}70">${(p.winrate*100).toFixed(2)}%</div></div><div class="c-pf">PF ${p.pf.toFixed(2)}</div></div>`;
+  }).join('');
+}
+
+// ── OPPORTUNITY ──
+function renderOpportunity(){
+  const combined=pairs.map(pair=>{
+    const m1=rawData.find(d=>d.pair===pair&&d.model===1);
+    const m2=rawData.find(d=>d.pair===pair&&d.model===2);
+    const m3=rawData.find(d=>d.pair===pair&&d.model===3);
+    const total=(m1?.tradeMo||0)+(m2?.tradeMo||0)+(m3?.tradeMo||0);
+    return{pair,total,m1:m1?.tradeMo||0,m2:m2?.tradeMo||0,m3:m3?.tradeMo||0};
+  }).sort((a,b)=>b.total-a.total);
+  document.getElementById('oppGrid').innerHTML=combined.map((p,i)=>{
+    const isTop=i<3;
+    return `<div class="opp-card ${isTop?'top':''}"><div class="opp-pair">${p.pair}${isTop?`<span class="opp-badge">Top ${i+1}</span>`:''}</div><div class="opp-total">${p.total.toFixed(1)}</div><div class="opp-label">ครั้ง / เดือน</div><div class="opp-breakdown"><span class="opp-model" style="color:var(--model1);border-color:rgba(90,143,168,0.3);background:rgba(90,143,168,0.08)">I: ${p.m1.toFixed(1)}</span><span class="opp-model" style="color:var(--model2);border-color:rgba(158,122,74,0.3);background:rgba(158,122,74,0.08)">II: ${p.m2.toFixed(1)}</span><span class="opp-model" style="color:var(--model3);border-color:rgba(74,158,107,0.3);background:rgba(74,158,107,0.08)">III: ${p.m3.toFixed(1)}</span></div></div>`;
+  }).join('');
+}
+
+// ── RADAR ──
+function renderRadar(){
+  const canvas=document.getElementById('radarChart');
+  const ctx=canvas.getContext('2d');
+  const size=400,cx=size/2,cy=size/2,r=150;
+  const labels=['Winrate','Frequency','Speed','PF','Consistency'];
+  const angles=labels.map((_,i)=>(i/labels.length)*Math.PI*2-Math.PI/2);
+  const models=[
+    {color:'#5a8fa8',vals:[0.795,1.0,0.36,0.745,0.6]},
+    {color:'#9e7a4a',vals:[0.773,0.88,0.71,0.675,0.7]},
+    {color:'#4a9e6b',vals:[0.843,0.63,1.0,0.80,0.9]},
+  ];
+  ctx.clearRect(0,0,size,size);
+  for(let lv=1;lv<=5;lv++){const lr=r*(lv/5);ctx.beginPath();angles.forEach((a,i)=>{const x=cx+lr*Math.cos(a),y=cy+lr*Math.sin(a);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.closePath();ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.lineWidth=1;ctx.stroke();}
+  angles.forEach(a=>{ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a));ctx.strokeStyle='rgba(255,255,255,0.08)';ctx.lineWidth=1;ctx.stroke();});
+  ctx.font='500 11px JetBrains Mono';ctx.fillStyle='#5c5c60';ctx.textAlign='center';ctx.textBaseline='middle';
+  labels.forEach((label,i)=>{const a=angles[i];ctx.fillText(label,cx+(r+24)*Math.cos(a),cy+(r+24)*Math.sin(a));});
+  models.forEach(m=>{ctx.beginPath();m.vals.forEach((v,i)=>{const a=angles[i],x=cx+r*v*Math.cos(a),y=cy+r*v*Math.sin(a);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.closePath();ctx.fillStyle=m.color+'28';ctx.fill();ctx.strokeStyle=m.color;ctx.lineWidth=2;ctx.stroke();m.vals.forEach((v,i)=>{const a=angles[i];ctx.beginPath();ctx.arc(cx+r*v*Math.cos(a),cy+r*v*Math.sin(a),3.5,0,Math.PI*2);ctx.fillStyle=m.color;ctx.fill();});});
+}
+
+
+// ── MONTE CARLO ──
+function runMonteCarlo() {
+  const modelKey = document.getElementById('mcModel').value;
+  const n        = parseInt(document.getElementById('mcTrades').value);
+  const riskPct  = parseFloat(document.getElementById('mcRisk').value) / 100;
+  const balance  = parseFloat(document.getElementById('mcBalance').value);
+  const runs     = parseInt(document.getElementById('mcRuns').value);
+  const stats    = modelStats[modelKey];
+  const wr = stats.wr, rr = stats.rr;
+
+  // Run simulations
+  const finalBalances = [];
+  const allPaths = [];
+  const pathSample = Math.min(runs, 80); // draw max 80 paths on canvas
+
+  for (let r = 0; r < runs; r++) {
+    let bal = balance;
+    const path = [bal];
+    let maxBal = bal, maxDD = 0;
+    for (let t = 0; t < n; t++) {
+      const win = Math.random() < wr;
+      if (win) bal *= (1 + riskPct * rr);
+      else     bal *= (1 - riskPct);
+      if (bal > maxBal) maxBal = bal;
+      const dd = (maxBal - bal) / maxBal * 100;
+      if (dd > maxDD) maxDD = dd;
+      path.push(bal);
+    }
+    finalBalances.push(bal);
+    if (r < pathSample) allPaths.push(path);
+  }
+
+  finalBalances.sort((a, b) => a - b);
+  const p10 = finalBalances[Math.floor(runs * 0.10)];
+  const p50 = finalBalances[Math.floor(runs * 0.50)];
+  const p90 = finalBalances[Math.floor(runs * 0.90)];
+  const pctPositive = (finalBalances.filter(b => b > balance).length / runs * 100).toFixed(1);
+  const avgFinal = finalBalances.reduce((a,b) => a+b, 0) / runs;
+
+  // Draw path chart
+  const canvas = document.getElementById('mcCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const pad = {t:20, r:20, b:30, l:70};
+  ctx.clearRect(0, 0, W, H);
+
+  const allVals = allPaths.flat();
+  const minV = Math.min(...allVals) * 0.98;
+  const maxV = Math.max(...allVals) * 1.02;
+  const scaleX = x => pad.l + (x / n) * (W - pad.l - pad.r);
+  const scaleY = y => H - pad.b - ((y - minV) / (maxV - minV)) * (H - pad.t - pad.b);
+
+  // Grid
+  ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.t + i * (H - pad.t - pad.b) / 4;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    const val = maxV - i * (maxV - minV) / 4;
+    ctx.fillStyle = '#5c5c60';
+    ctx.font = '10px JetBrains Mono';
+    ctx.textAlign = 'right';
+    ctx.fillText('$' + Math.round(val).toLocaleString(), pad.l - 6, y + 4);
+  }
+
+  // Baseline
+  ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+  ctx.setLineDash([4,4]);
+  const baseY = scaleY(balance);
+  ctx.beginPath(); ctx.moveTo(pad.l, baseY); ctx.lineTo(W - pad.r, baseY); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // All paths (faint)
+  allPaths.forEach(path => {
+    const isPos = path[path.length-1] >= balance;
+    ctx.strokeStyle = isPos ? 'rgba(74,158,107,0.12)' : 'rgba(176,80,80,0.12)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    path.forEach((v, i) => i === 0 ? ctx.moveTo(scaleX(i), scaleY(v)) : ctx.lineTo(scaleX(i), scaleY(v)));
+    ctx.stroke();
+  });
+
+  // P10 / P50 / P90 paths — use closest actual paths
+  const sorted = [...allPaths].sort((a,b) => a[a.length-1] - b[b.length-1]);
+  const drawKeyPath = (path, color, label) => {
+    ctx.strokeStyle = color; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    path.forEach((v, i) => i === 0 ? ctx.moveTo(scaleX(i), scaleY(v)) : ctx.lineTo(scaleX(i), scaleY(v)));
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.font = 'bold 10px JetBrains Mono';
+    ctx.textAlign = 'left';
+    ctx.fillText(label, scaleX(n) + 4, scaleY(path[path.length-1]) + 4);
+  };
+  if (sorted.length >= 3) {
+    drawKeyPath(sorted[Math.floor(sorted.length*0.10)], '#b05050', 'P10');
+    drawKeyPath(sorted[Math.floor(sorted.length*0.50)], '#e8e8e4', 'P50');
+    drawKeyPath(sorted[Math.floor(sorted.length*0.90)], '#4a9e6b', 'P90');
+  }
+
+  // X axis labels
+  ctx.fillStyle = '#5c5c60'; ctx.font = '10px JetBrains Mono'; ctx.textAlign = 'center';
+  [0, Math.floor(n/2), n].forEach(i => ctx.fillText(i, scaleX(i), H - 8));
+
+  // Distribution histogram
+  const distCanvas = document.getElementById('mcDistCanvas');
+  const dctx = distCanvas.getContext('2d');
+  const DW = distCanvas.width, DH = distCanvas.height;
+  dctx.clearRect(0, 0, DW, DH);
+  const bins = 20;
+  const minF = Math.min(...finalBalances), maxF = Math.max(...finalBalances);
+  const binSize = (maxF - minF) / bins;
+  const counts = new Array(bins).fill(0);
+  finalBalances.forEach(b => {
+    const idx = Math.min(Math.floor((b - minF) / binSize), bins - 1);
+    counts[idx]++;
+  });
+  const maxCount = Math.max(...counts);
+  const bw = DW / bins;
+  counts.forEach((c, i) => {
+    const bh = (c / maxCount) * (DH - 20);
+    const bx = i * bw;
+    const centerVal = minF + (i + 0.5) * binSize;
+    dctx.fillStyle = centerVal >= balance ? 'rgba(74,158,107,0.7)' : 'rgba(176,80,80,0.5)';
+    dctx.fillRect(bx + 1, DH - 20 - bh, bw - 2, bh);
+  });
+  // Baseline line
+  const baselineX = ((balance - minF) / (maxF - minF)) * DW;
+  dctx.strokeStyle = '#e8e8e4'; dctx.lineWidth = 1.5; dctx.setLineDash([3,3]);
+  dctx.beginPath(); dctx.moveTo(baselineX, 0); dctx.lineTo(baselineX, DH - 20); dctx.stroke();
+  dctx.setLineDash([]);
+  dctx.fillStyle = '#5c5c60'; dctx.font = '9px JetBrains Mono'; dctx.textAlign = 'center';
+  dctx.fillText('เริ่มต้น', baselineX, DH - 6);
+
+  // Results panel
+  const fmt = v => '$' + Math.round(v).toLocaleString();
+  const pct = v => ((v - balance) / balance * 100).toFixed(1);
+  document.getElementById('mc-results').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:0;">
+      ${[
+        {k:'โอกาสพอร์ตบวก', v:pctPositive+'%', vc: parseFloat(pctPositive) >= 70 ? '#4a9e6b' : '#b05050'},
+        {k:'Best Case (P90)', v:fmt(p90)+' ('+pct(p90)+'%)', vc:'#4a9e6b'},
+        {k:'Expected (P50)',  v:fmt(p50)+' ('+pct(p50)+'%)', vc:'#e8e8e4'},
+        {k:'Worst Case (P10)',v:fmt(p10)+' ('+pct(p10)+'%)', vc:'#b05050'},
+        {k:'Average Final',  v:fmt(avgFinal)+' ('+pct(avgFinal)+'%)', vc:'#b0b0ac'},
+        {k:'Simulations',    v:runs+' รอบ', vc:'#5c5c60'},
+      ].map(x=>`
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #262628;">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#5c5c60;">${x.k}</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:${x.vc};">${x.v}</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ── KELLY CRITERION ──
+function onKellyStrategyChange() {
+  var strategy = document.getElementById('kellyStrategy').value;
+  document.getElementById('kellyCustomGroup').style.display = strategy === 'custom' ? 'flex' : 'none';
+  runKelly();
+}
+
+function getKellyUserRisk(fullKelly) {
+  var strategy = document.getElementById('kellyStrategy').value;
+  if (strategy === 'quarter') return fullKelly / 4;
+  if (strategy === 'half')    return fullKelly / 2;
+  if (strategy === 'full')    return fullKelly;
+  return parseFloat(document.getElementById('kellyRisk').value);
+}
+
+var kellyWarnings = {
+  quarter: {
+    bg:'rgba(74,158,107,0.08)', border:'rgba(74,158,107,0.3)',
+    icon:'&#10003;', iconColor:'#4a9e6b',
+    title:'&#188; Kelly &#8212; Recommended สำหรับการเทรดจริง',
+    body:'นี่คือจุดที่นักวิจัยและ Professional Trader ส่วนใหญ่แนะนำครับ ให้ Growth Rate ที่ยั่งยืน Drawdown อยู่ในระดับที่ควบคุมได้ทางจิตวิทยา และมีพื้นที่รองรับความผันผวนของ Winrate ในโลกจริง',
+    extra: false
+  },
+  half: {
+    bg:'rgba(158,122,74,0.08)', border:'rgba(158,122,74,0.4)',
+    icon:'&#9888;', iconColor:'#9e7a4a',
+    title:'&#189; Kelly &#8212; Moderate &middot; ต้องการ Discipline สูง',
+    body:'Growth เร็วกว่า ¼ Kelly แต่ Drawdown จะรุนแรงขึ้นอย่างเห็นได้ชัด เหมาะสำหรับคนที่มีประสบการณ์และสามารถรับ Drawdown ระดับกลางได้โดยไม่ Panic ออกจากระบบ ควรทดสอบกับ Demo ก่อนใช้จริงครับ',
+    extra: false
+  },
+  full: {
+    bg:'rgba(176,80,80,0.08)', border:'rgba(176,80,80,0.4)',
+    icon:'&#10007;', iconColor:'#b05050',
+    title:'Full Kelly &#8212; ไม่แนะนำสำหรับการเทรดจริง',
+    body:'Full Kelly ให้ Growth Rate สูงสุดในทางทฤษฎี แต่ต้องการ Winrate ที่นิ่งสมบูรณ์แบบทุก Trade ซึ่งไม่มีในโลกจริง ถ้า Winrate ผันผวนแม้แค่เล็กน้อย Drawdown จะรุนแรงมาก และการโดน Loss ติดกัน 4-5 ครั้งสามารถทำให้พอร์ตหายไปมากกว่า 50% แสดงเพื่อการศึกษาเท่านั้นครับ',
+    extra: true
+  },
+  custom: {
+    bg:'rgba(90,143,168,0.08)', border:'rgba(90,143,168,0.3)',
+    icon:'&rarr;', iconColor:'#5a8fa8',
+    title:'Custom Risk% &#8212; เปรียบเทียบกับ Kelly ที่คำนวณได้',
+    body:'ระบบจะเปรียบเทียบ Risk% ที่คุณเลือกกับ Full Kelly ของ Model นั้น เพื่อบอกว่าคุณอยู่ใน Zone ไหน และ Risk นั้น Conservative หรือ Aggressive เกินไปหรือเปล่าครับ',
+    extra: false
+  }
+};
+
+function safeGrowth(rr, wr, riskPct) {
+  var r = Math.min(riskPct / 100, 0.99);
+  return Math.pow(1 + rr * r, wr) * Math.pow(1 - r, 1 - wr);
+}
+
+function growthPct100(g) {
+  return ((Math.pow(Math.max(g, 0.0001), 100) - 1) * 100).toFixed(1);
+}
+
+function buildRow(label, risk, tagColor, isActive, rr, wr) {
+  var g = safeGrowth(rr, wr, risk);
+  var growth = growthPct100(g);
+  var gColor = parseFloat(growth) > 0 ? '#4a9e6b' : '#b05050';
+  var gSign  = parseFloat(growth) > 0 ? '+' : '';
+  var bg     = isActive ? 'background:rgba(255,255,255,0.04);margin:0 -8px;padding:10px 8px;border-radius:3px;' : '';
+  return '<div style="display:grid;grid-template-columns:1fr 80px 90px;gap:0;padding:10px 0;border-bottom:1px solid #262628;align-items:center;' + bg + '">'
+    + '<span style="font-family:JetBrains Mono,monospace;font-size:11px;color:' + tagColor + ';">' + label + '</span>'
+    + '<span style="font-family:JetBrains Mono,monospace;font-size:12px;font-weight:700;text-align:center;color:#e8e8e4;">' + risk.toFixed(2) + '%</span>'
+    + '<span style="font-family:JetBrains Mono,monospace;font-size:12px;font-weight:700;text-align:right;color:' + gColor + ';">' + gSign + growth + '%</span>'
+    + '</div>';
+}
+
+function runKelly() {
+  var modelKey = document.getElementById('kellyModel').value;
+  var strategy = document.getElementById('kellyStrategy').value;
+  var stats    = modelStats[modelKey];
+  var wr = stats.wr, rr = stats.rr;
+
+  var fullKelly    = (wr - (1 - wr) / rr) * 100;
+  var halfKelly    = fullKelly / 2;
+  var quarterKelly = fullKelly / 4;
+  var userRisk     = getKellyUserRisk(fullKelly);
+
+  // Warning Banner
+  var w = kellyWarnings[strategy];
+  var extraHTML = '';
+  if (w.extra) {
+    var lossOf5 = (100 - Math.pow(1 - fullKelly/100, 5) * 100).toFixed(1);
+    extraHTML = '<div style="margin-top:12px;padding:10px 14px;background:rgba(176,80,80,0.12);border-radius:4px;border-left:3px solid #b05050;">'
+      + '<span style="font-family:JetBrains Mono,monospace;font-size:11px;color:#e8e8e4;">'
+      + 'ถ้า Loss ติดกัน 5 ครั้งที่ Full Kelly (' + fullKelly.toFixed(1) + '%) → พอร์ตหายไปประมาณ '
+      + '<strong style="color:#b05050;">' + lossOf5 + '%</strong></span></div>';
+  }
+
+  document.getElementById('kelly-warning-banner').innerHTML =
+    '<div style="background:' + w.bg + ';border:1px solid ' + w.border + ';border-radius:6px;padding:16px 20px;display:flex;gap:14px;align-items:flex-start;">'
+    + '<span style="font-size:18px;color:' + w.iconColor + ';font-weight:700;flex-shrink:0;margin-top:1px;">' + w.icon + '</span>'
+    + '<div style="flex:1;">'
+    + '<div style="font-family:JetBrains Mono,monospace;font-size:10px;font-weight:700;letter-spacing:0.1em;color:' + w.iconColor + ';margin-bottom:6px;text-transform:uppercase;">' + w.title + '</div>'
+    + '<div style="font-size:13px;color:#b0b0ac;line-height:1.75;">' + w.body + '</div>'
+    + extraHTML
+    + '</div></div>';
+
+  // Zone
+  var ratio = userRisk / fullKelly;
+  var zoneColor, zoneLabel, zoneDesc;
+  if (ratio <= 0.5)       { zoneColor='#5a8fa8'; zoneLabel='Conservative';  zoneDesc='ปลอดภัย เติบโตช้ากว่า Optimal แต่ Drawdown ต่ำมาก'; }
+  else if (ratio <= 0.75) { zoneColor='#4a9e6b'; zoneLabel='Optimal Zone';  zoneDesc='½–¾ Kelly สมดุลระหว่าง Growth และ Safety'; }
+  else if (ratio <= 1.0)  { zoneColor='#9e7a4a'; zoneLabel='Aggressive';    zoneDesc='ใกล้ Full Kelly Growth เร็ว Drawdown หนัก'; }
+  else                    { zoneColor='#b05050'; zoneLabel='Over-Kelly!';   zoneDesc='เกิน Full Kelly ระยะยาวพอร์ตเติบโตช้าลง'; }
+
+  // Draw Gauge
+  var gc = document.getElementById('kellyGauge');
+  var gctx = gc.getContext('2d');
+  var GW = gc.width, GH = gc.height;
+  gctx.clearRect(0, 0, GW, GH);
+  var cx = GW/2, cy = GH - 20, radius = GH - 40;
+  var zoneArcs = [
+    {from:Math.PI, to:Math.PI*1.25, color:'#5a8fa8'},
+    {from:Math.PI*1.25, to:Math.PI*1.5, color:'#4a9e6b'},
+    {from:Math.PI*1.5, to:Math.PI*1.75, color:'#9e7a4a'},
+    {from:Math.PI*1.75, to:Math.PI*2, color:'#b05050'},
+  ];
+  zoneArcs.forEach(function(z) {
+    gctx.beginPath(); gctx.arc(cx, cy, radius, z.from, z.to);
+    gctx.lineWidth = 22; gctx.strokeStyle = z.color + '60'; gctx.stroke();
+  });
+  var needleRatio = Math.min(Math.max(ratio, 0), 1.5);
+  var needleAngle = Math.PI + (needleRatio / 1.5) * Math.PI;
+  gctx.strokeStyle = '#e8e8e4'; gctx.lineWidth = 2.5;
+  gctx.beginPath(); gctx.moveTo(cx, cy);
+  gctx.lineTo(cx + (radius-30)*Math.cos(needleAngle), cy + (radius-30)*Math.sin(needleAngle));
+  gctx.stroke();
+  gctx.beginPath(); gctx.arc(cx, cy, 5, 0, Math.PI*2); gctx.fillStyle='#e8e8e4'; gctx.fill();
+  gctx.font='9px JetBrains Mono'; gctx.fillStyle='#5c5c60'; gctx.textAlign='center';
+  gctx.fillText('0%', cx - radius + 10, cy + 16);
+  gctx.fillText(fullKelly.toFixed(1)+'%', cx, cy - radius + 14);
+  gctx.fillText('Full K', cx, cy - radius + 26);
+  gctx.fillStyle = zoneColor; gctx.font = 'bold 13px JetBrains Mono';
+  gctx.fillText(userRisk.toFixed(2)+'%', cx, cy - 8);
+  gctx.fillStyle = '#5c5c60'; gctx.font = '9px JetBrains Mono';
+  gctx.fillText('Active Risk', cx, cy + 6);
+
+  document.getElementById('kelly-zone-label').innerHTML = '<span style="color:' + zoneColor + '">' + zoneLabel + '</span>';
+  document.getElementById('kelly-zone-desc').textContent = zoneDesc;
+
+  // Comparison table
+  var tableHTML =
+    '<div style="display:grid;grid-template-columns:1fr 80px 90px;gap:0;margin-bottom:6px;padding-bottom:8px;border-bottom:1px solid #2e2e30;">'
+    + '<span style="font-family:JetBrains Mono,monospace;font-size:9px;color:#5c5c60;">Strategy</span>'
+    + '<span style="font-family:JetBrains Mono,monospace;font-size:9px;color:#5c5c60;text-align:center;">Risk%</span>'
+    + '<span style="font-family:JetBrains Mono,monospace;font-size:9px;color:#5c5c60;text-align:right;">+100 Trades</span>'
+    + '</div>';
+
+  tableHTML += buildRow('&#188; Kelly (Recommended)', quarterKelly, '#4a9e6b', strategy==='quarter', rr, wr);
+  tableHTML += buildRow('&#189; Kelly (Moderate)',     halfKelly,    '#9e7a4a', strategy==='half',    rr, wr);
+  tableHTML += buildRow('Full Kelly (Maximum)',        fullKelly,    '#b05050', strategy==='full',    rr, wr);
+  if (strategy === 'custom') {
+    tableHTML += buildRow('Custom (' + userRisk.toFixed(2) + '%)', userRisk, zoneColor, true, rr, wr);
+  }
+
+  tableHTML += '<div style="margin-top:14px;padding:12px;background:#202022;border-radius:4px;border:1px solid #2e2e30;">'
+    + '<span style="font-family:JetBrains Mono,monospace;font-size:9px;color:#5c5c60;">Full Kelly = W &minus; (1&minus;W)/R = '
+    + wr.toFixed(4) + ' &minus; ' + ((1-wr)/rr).toFixed(4) + ' = </span>'
+    + '<strong style="font-family:JetBrains Mono,monospace;font-size:12px;color:' + zoneColor + ';">' + fullKelly.toFixed(2) + '%</strong>'
+    + '</div>'
+    + '<div style="margin-top:8px;padding:12px;background:#202022;border-radius:4px;border:1px solid #2e2e30;">'
+    + '<span style="font-family:JetBrains Mono,monospace;font-size:9px;color:#5c5c60;">Active Risk = </span>'
+    + '<strong style="font-family:JetBrains Mono,monospace;font-size:12px;color:' + zoneColor + ';">' + userRisk.toFixed(2) + '%</strong>'
+    + '<span style="font-family:JetBrains Mono,monospace;font-size:9px;color:#5c5c60;margin-left:8px;">(' + (userRisk/fullKelly*100).toFixed(0) + '% of Full Kelly)</span>'
+    + '</div>';
+
+  document.getElementById('kelly-results').innerHTML = tableHTML;
+}
+
+// ── BREAK-EVEN ANALYSIS ──
+function runBreakeven() {
+  const modelKey = document.getElementById('beModel').value;
+  const rr       = parseFloat(document.getElementById('beRR').value);
+  const stress   = parseFloat(document.getElementById('beStress').value);
+  const stats    = modelStats[modelKey];
+  const wr       = stats.wr;
+
+  // Break-even winrate: wr_be where ExpectedValue = 0
+  // EV = wr*rr - (1-wr)*1 = 0 → wr = 1/(1+rr)
+  const wrBE = 1 / (1 + rr);
+  const buffer = (wr - wrBE) * 100;
+  const bufferTrades = Math.floor(buffer / 100 * 1000); // extra losses per 1000 trades
+
+  // Buffer bar
+  const bufferPct = Math.min((buffer / (wr * 100)) * 100, 100);
+  document.getElementById('be-buffer').innerHTML = `
+    <div style="margin-bottom:20px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#5c5c60;">Break-even Winrate</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:#b05050;">${(wrBE*100).toFixed(2)}%</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#5c5c60;">Winrate ปัจจุบัน</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:#4a9e6b;">${(wr*100).toFixed(2)}%</span>
+      </div>
+      <div style="height:12px;background:#2e2e30;border-radius:6px;overflow:hidden;margin:14px 0;">
+        <div style="height:100%;background:linear-gradient(90deg,#b05050,#9e7a4a,#4a9e6b);width:${(wrBE*100/90*100).toFixed(1)}%;position:relative;">
+          <div style="position:absolute;right:-2px;top:0;bottom:0;width:4px;background:#e8e8e4;border-radius:2px;"></div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-bottom:16px;">
+        <div style="font-family:'DM Serif Display',serif;font-size:36px;color:${buffer>5?'#4a9e6b':buffer>2?'#9e7a4a':'#b05050'};">${buffer.toFixed(2)}%</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#5c5c60;letter-spacing:0.1em;text-transform:uppercase;">Safety Buffer</div>
+      </div>
+      <div style="background:#202022;border-radius:4px;padding:12px;border:1px solid #2e2e30;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#b0b0ac;line-height:1.8;">
+          ระบบรับ Loss เพิ่มได้อีก <strong style="color:#e8e8e4;">${buffer.toFixed(2)}%</strong> ของ Winrate ก่อนถึง Break-even<br>
+          หรือประมาณ <strong style="color:#e8e8e4;">${Math.floor(buffer/100*100)} ครั้ง</strong> ต่อ 100 Trade
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Stress test table
+  const levels = [0, -stress/2, -stress, -stress*2, stress];
+  document.getElementById('be-stress').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;margin-bottom:6px;">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#5c5c60;">Winrate</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#5c5c60;text-align:center;">EV/Trade</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#5c5c60;text-align:right;">สถานะ</span>
+    </div>
+    ${levels.map(delta => {
+      const testWR = wr + delta/100;
+      const ev = testWR * rr - (1 - testWR);
+      const isProfitable = ev > 0;
+      const isBase = delta === 0;
+      const statusColor = isProfitable ? '#4a9e6b' : '#b05050';
+      const statusText  = isProfitable ? 'Profitable' : 'Losing';
+      return `
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;padding:10px 0;border-bottom:1px solid #262628;align-items:center;${isBase?'background:rgba(74,158,107,0.05);margin:0 -4px;padding:10px 4px;border-radius:3px;':''}">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:${isBase?'#4a9e6b':delta<0?'#b05050':'#5a8fa8'};">${(testWR*100).toFixed(2)}%${isBase?' ← now':''}</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;text-align:center;color:${ev>0?'#4a9e6b':'#b05050'};">${ev>=0?'+':''}${ev.toFixed(4)}</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:11px;text-align:right;color:${statusColor};">${statusText}</span>
+      </div>`;
+    }).join('')}
+  `;
+}
+
+// ── INIT ──
+renderTable();
+renderChart();
+renderOpportunity();
+renderRadar();
+runSimulator();
+runMonteCarlo();
+runKelly();
+runBreakeven();
+
+</script>
+</body>
+</html>
